@@ -13,3 +13,6 @@
 ## CLIツール
 - ファイル検索は `find` ではなく `fd`、テキスト検索は `grep` ではなく `rg` を使う
   (コマンド先頭の find/grep は PreToolUse フックでブロックされる。パイプ後の grep は可)。
+
+## デプロイ
+- Vercelへのデプロイは GitHub 連携ではなく Vercel CLI (`vercel`) で行う。
