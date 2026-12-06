@@ -82,6 +82,8 @@ brew "masaki39/tap/ghq-fzf", trusted: true
 brew "masaki39/tap/html2png", trusted: true
 # Keep secrets in a dedicated, auto-locking macOS keychain and pass them per command
 brew "masaki39/tap/kenv", trusted: true
+# Mirror a directory to an exFAT drive with rsync and a dated trash
+brew "masaki39/tap/mirr", trusted: true
 # Memory training application
 cask "anki"
 # Anthropic's official Claude AI desktop app

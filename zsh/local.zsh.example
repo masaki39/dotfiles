@@ -2,6 +2,6 @@
 # Machine-specific settings that are not secret. Copy to zsh/local.zsh to use.
 # (This is a public repository, so never commit real paths.)
 
-# Defaults for the backup command (functions.zsh)
-export BACKUP_SRC="$HOME/path/to/dir"
-export BACKUP_DEST_BASE="/Volumes/YourDrive/backup"
+# Defaults for mirr (brew "masaki39/tap/mirr")
+export MIRR_SRC="$HOME/path/to/dir"
+export MIRR_DEST_BASE="/Volumes/YourDrive/backup"
