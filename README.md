@@ -6,6 +6,7 @@
 
 ## Highlights
 
+- **macOS and Linux**: the full setup on macOS; on Linux the same shell, editor and CLI tools, installed into `~/.local` without root.
 - **Agent-reproducible**: hand the repo URL to a coding agent and it follows [AGENTS.md](AGENTS.md) to rebuild the environment on a new Apple Silicon Mac.
 - **Idempotent setup**: `setup.sh` can be re-run anytime; existing files are backed up before being replaced by links.
 - **Secrets in the Keychain**: [kenv](https://github.com/masaki39/kenv) stores API keys in a dedicated, auto-locking macOS keychain, never in files.

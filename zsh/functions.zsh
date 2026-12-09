@@ -4,7 +4,8 @@ function dvc() {
 		echo "No devcontainer config found in $PWD." >&2
 		return 1
 	fi
-	if ! colima status >/dev/null 2>&1; then
+	# On macOS Docker runs inside Colima; on Linux the native daemon is used
+	if (( $+commands[colima] )) && ! colima status >/dev/null 2>&1; then
 		echo "Colima is not running. Starting..."
 		colima start
 	fi
@@ -12,8 +13,8 @@ function dvc() {
 	devcontainer exec --workspace-folder . sh -c 'exec "${SHELL:-sh}"'
 }
 
-# dev layout
-function dv() {
+# dev layout (Ghostty AppleScript, macOS only)
+[[ $OSTYPE == darwin* ]] && function dv() {
   osascript << 'EOF'
 tell application "Ghostty"
   set mainTerm to focused terminal of selected tab of front window
@@ -35,12 +36,16 @@ function y() {
 }
 
 # kenv wrappers: give a command its keys from the kenv keychain (https://github.com/masaki39/kenv)
-czg() { kenv run CZ_OPENAI_API_KEY -- czg "$@" }
+# kenv needs the macOS keychain, so on Linux the commands run unwrapped
+if (( $+commands[kenv] )); then
+  czg() { kenv run CZ_OPENAI_API_KEY -- czg "$@" }
+fi
 
 # Monthly maintenance, run by hand: refresh the Brewfile, show outdated packages, clean caches.
 # Review and commit the Brewfile diff yourself; upgrades stay manual (`brew upgrade`).
 # uv tools are left out of the dump (setup.sh's brew bundle would install them with the latest Python).
-function brewup() {
+# macOS only: on Linux, bump the pinned versions in scripts/install-linux.sh instead.
+(( $+commands[brew] )) && function brewup() {
 	if ! git -C "$DOTFILES" diff --quiet -- Brewfile || ! git -C "$DOTFILES" diff --cached --quiet -- Brewfile; then
 		echo "brewup: Brewfile has uncommitted changes; commit or stash them first" >&2
 		return 1
