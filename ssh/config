@@ -1,3 +1,6 @@
+# UseKeychain is macOS-only; Linux OpenSSH would reject it without this
+IgnoreUnknown UseKeychain
+
 Include ~/.config/colima/ssh_config
 
 Host *

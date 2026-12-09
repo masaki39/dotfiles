@@ -54,7 +54,14 @@ export FZF_DEFAULT_OPTS="
 "
 eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
-source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+# Plugins come from Homebrew on macOS and from ~/.local/share on Linux (scripts/install-linux.sh)
+_share_dirs=(${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/share} ~/.local/share /usr/share)
+# Source the first existing <dir>/$1 (skipped silently if there is none)
+_source_share() {
+  local d
+  for d in $_share_dirs; do [[ -f $d/$1 ]] && { source "$d/$1"; return; }; done
+}
+_source_share zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # load configs
 source ~/.config/zsh/aliases.zsh
@@ -62,7 +69,8 @@ source ~/.config/zsh/functions.zsh
 [[ -f ~/.config/zsh/local.zsh ]] && source ~/.config/zsh/local.zsh  # machine-specific (gitignored)
 # ghq-fzf
 export GHQ_FZF_FUNC='gv'
-[[ -f $HOMEBREW_PREFIX/share/ghq-fzf/init.zsh ]] && source "$HOMEBREW_PREFIX/share/ghq-fzf/init.zsh"
+_source_share ghq-fzf/init.zsh
 
 # zsh-syntax-highlighting (must be last)
-source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+_source_share zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+unset _share_dirs; unfunction _source_share

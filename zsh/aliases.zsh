@@ -1,7 +1,6 @@
 alias ze="$EDITOR $HOME/.zshrc"
 alias zs='exec zsh'
 alias dot='cd "$DOTFILES"'
-alias kb='(cd "$DOTFILES/karabiner" && pnpm build)'
 alias ls='eza --icons --group-directories-first'
 alias lt='eza --icons --group-directories-first --git-ignore -DTL 3'
 alias gr='cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"'
@@ -13,9 +12,14 @@ alias ghi='gh search issues --owner @me --state open'
 alias ghp='gh search prs --owner @me --state open'
 alias cl='claude'
 alias n='nvim'
-alias nosleep="sudo pmset -a disablesleep 1"
-alias oksleep="sudo pmset -a disablesleep 0"
-alias oo='open -a Obsidian'
+
+# macOS only
+if [[ $OSTYPE == darwin* ]]; then
+  alias kb='(cd "$DOTFILES/karabiner" && pnpm build)'
+  alias nosleep="sudo pmset -a disablesleep 1"
+  alias oksleep="sudo pmset -a disablesleep 0"
+  alias oo='open -a Obsidian'
+fi
 
 # expand alias on enter (must be after plugins)
 expand-alias-and-accept-line() {

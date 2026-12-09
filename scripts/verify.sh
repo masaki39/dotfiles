@@ -8,6 +8,7 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATUSLINE_REPO="$HOME/ghq/github.com/masaki39/ClaudeCodeStatusLine"
 failures=0
+OS=linux; [ "$(uname -s)" = Darwin ] && OS=mac
 
 ok()   { echo "ok   $*"; }
 fail() { echo "FAIL $*"; failures=$((failures + 1)); }
@@ -32,12 +33,10 @@ check_link "$DOTFILES/ssh/config" ~/.ssh/config
 check_link "$DOTFILES/yazi" ~/.config/yazi
 check_link "$DOTFILES/ghostty" ~/.config/ghostty
 check_link "$DOTFILES/nvim" ~/.config/nvim
-check_link "$DOTFILES/hammerspoon" ~/.hammerspoon
 check_link "$DOTFILES/zsh" ~/.config/zsh
 check_link "$DOTFILES/lazygit" ~/.config/lazygit
 check_link "$DOTFILES/uv" ~/.config/uv
 check_link "$DOTFILES/git" ~/.config/git
-check_link "$DOTFILES/jinrai" ~/.config/jinrai
 check_link "$DOTFILES/starship/starship.toml" ~/.config/starship.toml
 check_link "$DOTFILES/claude/settings.json" ~/.claude/settings.json
 check_link "$DOTFILES/claude/CLAUDE.md" ~/.claude/CLAUDE.md
@@ -50,8 +49,13 @@ for hook in "$DOTFILES"/claude/hooks/*.sh; do
   check_link "$hook" ~/.claude/hooks/"$(basename "$hook")"
 done
 
-echo "== karabiner"
-if [ -s ~/.config/karabiner/karabiner.json ]; then ok "karabiner.json"; else fail "karabiner.json is missing or empty"; fi
+if [ "$OS" = mac ]; then
+  check_link "$DOTFILES/hammerspoon" ~/.hammerspoon
+  check_link "$DOTFILES/jinrai" ~/.config/jinrai
+
+  echo "== karabiner"
+  if [ -s ~/.config/karabiner/karabiner.json ]; then ok "karabiner.json"; else fail "karabiner.json is missing or empty"; fi
+fi
 
 echo "== yazi plugins"
 # Every plugin pinned in yazi/package.toml must be installed (`use = "owner/repo[:name]"` -> <name>.yazi)
@@ -61,10 +65,12 @@ while read -r p; do
 done < <(sed -n 's/^use = "\(.*\)"$/\1/p' "$DOTFILES/yazi/package.toml")
 
 echo "== zsh startup"
-out=$(zsh -lic 'whence -p brew pnpm fzf starship yazi nvim zoxide claude uv && print SHELL_OK' 2>&1) || true
+cmds="pnpm fzf starship yazi nvim zoxide claude uv eza fd bat rg delta lazygit ghq"
+[ "$OS" = mac ] && cmds="brew $cmds"
+out=$(zsh -lic "whence -p $cmds && print SHELL_OK" 2>&1) || true
 if printf '%s\n' "$out" | grep -E 'command not found|no such file|parse error'; then
   fail "zsh startup printed errors"
-elif printf '%s\n' "$out" | grep -qx SHELL_OK; then
+elif grep -qx SHELL_OK <<<"$out"; then
   ok "zsh startup (all commands found)"
 else
   printf '%s\n' "$out"

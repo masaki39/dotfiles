@@ -1,12 +1,18 @@
 # AGENTS.md
 
-This repository is a complete development environment for macOS (Apple Silicon). When an agent is given
-this URL (`https://github.com/masaki39/dotfiles`), it reproduces the environment on a new Mac as follows.
+This repository is a complete development environment for macOS (Apple Silicon), and its CLI part also
+runs on Linux (x86_64/aarch64, e.g. a container VM). When an agent is given this URL
+(`https://github.com/masaki39/dotfiles`), it reproduces the environment as follows.
+
+On Linux there is no Homebrew: `scripts/install-linux.sh` (called by `setup.sh`) installs pinned release
+builds of the CLI tools into `~/.local` without root, and the macOS-only parts (casks, Hammerspoon,
+Karabiner, jinrai, `defaults`) are skipped.
 
 ## Reproduction steps
 
 1. **Check prerequisites**
-   - `uname -sm` must print `Darwin arm64` (Homebrew is assumed to live in `/opt/homebrew`).
+   - Linux: `curl tar unzip git zsh` must be installed; skip the Homebrew bullets below.
+   - macOS: `uname -sm` must print `Darwin arm64` (Homebrew is assumed to live in `/opt/homebrew`).
    - If `brew` is missing, installing Homebrew needs the sudo password. If `sudo -n true` fails,
      the agent cannot install it, so ask the user to run this in their own terminal
      (it also installs the Command Line Tools):
@@ -38,6 +44,8 @@ An agent cannot finish these. When done, hand the user this list.
       `.gitconfig` fetches over HTTPS and rewrites only pushes to `https://github.com/` to SSH (`pushInsteadOf`),
       so pushing fails until the SSH key is registered. HTTPS fetches of private repos go through the gh
       credential helper committed in `.gitconfig`, which works once `gh auth login` is done.
+- [ ] On Linux, only the SSH key, secrets and machine-specific items apply (kenv needs the macOS keychain,
+      so pass keys per command another way). Open a new zsh (or `exec zsh -l`) to load the config.
 - [ ] Accessibility permission: Hammerspoon, Karabiner-Elements, Homerow, Ghostty
 - [ ] Karabiner-Elements: approve the driver extension (System Settings → General → Login Items & Extensions →
       Driver Extensions) and grant Input Monitoring to `karabiner_grabber` and `karabiner_observer`
@@ -55,9 +63,13 @@ An agent cannot finish these. When done, hand the user this list.
 
 ## When changing things
 
-- When adding a new config directory, add it to both the `link` calls in `setup.sh` and the link checks in `scripts/verify.sh`.
+- When adding a new config directory, add it to both the `link` calls in `setup.sh` and the link checks in `scripts/verify.sh`
+  (inside the macOS-only blocks if it is a macOS-only app).
+- When adding a CLI tool to the `Brewfile` that the shell config relies on, also add it to `scripts/install-linux.sh`.
+  Guard macOS-only shell code with `[[ $OSTYPE == darwin* ]]` or a command check.
 - Nothing runs on a schedule. Monthly maintenance is the manual `brewup` function (`zsh/functions.zsh`):
   it refreshes the `Brewfile`, lists outdated packages and cleans caches; commit the `Brewfile` diff by hand.
+  On Linux, bump the pinned versions in `scripts/install-linux.sh` and re-run it.
 - CI only runs shellcheck; `setup.sh` and `scripts/verify.sh` are checked on a real machine.
 - Claude Code writes back to `claude/settings.json` at runtime, so the working tree may be dirty.
 - Write comments, docs, and messages in English.
