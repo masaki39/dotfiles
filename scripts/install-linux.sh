@@ -91,7 +91,7 @@ dir=$(fetch zsh-autosuggestions 0.7.1 https://github.com/zsh-users/zsh-autosugge
 ln -sfn "$dir" "$SHARE/zsh-autosuggestions"
 dir=$(fetch zsh-syntax-highlighting 0.8.0 https://github.com/zsh-users/zsh-syntax-highlighting/archive/refs/tags/0.8.0.tar.gz)
 ln -sfn "$dir" "$SHARE/zsh-syntax-highlighting"
-dir=$(fetch ghq-fzf 0.2.0 https://github.com/masaki39/ghq-fzf/archive/refs/tags/v0.2.0.tar.gz)
+dir=$(fetch ghq-fzf 0.2.1 https://github.com/masaki39/ghq-fzf/archive/refs/tags/v0.2.1.tar.gz)
 ln -sfn "$dir/bin/ghq-fzf" "$BIN/ghq-fzf"
 ln -sfn "$dir/share/ghq-fzf" "$SHARE/ghq-fzf"
 
