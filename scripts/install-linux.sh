@@ -1,11 +1,14 @@
 #!/bin/bash
 # Linux counterpart of `brew bundle` (called by setup.sh): installs the CLI tools the dotfiles use
 # from upstream release archives into ~/.local, without root.
+# Release builds target glibc (Debian/Ubuntu-like distributions); musl-based ones such as Alpine are not supported.
 # Homebrew is not used on Linux: it refuses to run as root, and on container-like machines only the
 # home directory may persist. Versions are pinned below; bump them by hand.
 # Idempotent: each tool is extracted to ~/.local/opt/<name>-<version> once, older versions are removed,
 # and its commands are linked into ~/.local/bin.
 set -euo pipefail
+# Let failures inside $(fetch ...) abort the script instead of leaving a broken install behind
+shopt -s inherit_errexit
 
 for cmd in curl tar unzip git zsh; do
   command -v "$cmd" >/dev/null || {
@@ -33,6 +36,10 @@ fetch() {
     echo "Installing $name $version..." >&2
     # Extract next to the destination (same filesystem), not in /tmp
     tmp=$(mktemp -d "$OPT/.tmp.XXXXXX")
+    # Do not leave a partial extraction behind if a download or extraction fails
+    # (expanded now: $tmp is local and gone by the time the trap runs)
+    # shellcheck disable=SC2064
+    trap "rm -rf '$tmp'" EXIT
     curl -fsSL "$url" -o "$tmp/archive"
     mkdir "$tmp/x"
     case "$url" in
@@ -43,6 +50,7 @@ fetch() {
     local top=("$tmp"/x/*)
     if [ "${#top[@]}" -eq 1 ] && [ -d "${top[0]}" ]; then mv "${top[0]}" "$dest"; else mv "$tmp/x" "$dest"; fi
     rm -rf "$tmp"
+    trap - EXIT
     find "$OPT" -mindepth 1 -maxdepth 1 -name "$name-[0-9]*" ! -name "$name-$version" -exec rm -rf {} +
   fi
   echo "$dest"
@@ -75,6 +83,7 @@ tool fd       10.5.2  "$(gh_dl sharkdp/fd v10.5.2 "fd-v10.5.2-$ARCH-unknown-linu
 tool ripgrep  16.0.0  "$(gh_dl BurntSushi/ripgrep 16.0.0 "ripgrep-16.0.0-$ARCH-unknown-linux-gnu.tar.gz")" rg
 tool shellcheck 0.12.0 "$(gh_dl koalaman/shellcheck v0.12.0 "shellcheck-v0.12.0.linux.$ARCH.tar.xz")"
 tool ghq      1.12.0  "$(gh_dl x-motemen/ghq v1.12.0 "ghq_linux_$GOARCH.zip")"
+tool gh       2.106.1 "$(gh_dl cli/cli v2.106.1 "gh_2.106.1_linux_$GOARCH.tar.gz")"
 tool pnpm     12.28.0 "$(gh_dl pnpm/pnpm v12.28.0 "pnpm-linux-$PNARCH.tar.gz")"
 
 # Source-only packages: zsh plugins and ghq-fzf (.zshrc looks for them under ~/.local/share)

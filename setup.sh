@@ -45,6 +45,17 @@ else
   # that group and nvim then fails to chown its temp file (E136). Without setgid they get our own group.
   mkdir -p ~/.local/state/nvim/shada
   chmod g-s ~/.local/state/nvim/shada
+  # Make zsh the login shell (chsh needs root or passwordless sudo; otherwise tell the user)
+  zsh_path=$(command -v zsh)
+  if [ "$(getent passwd "$(id -un)" | cut -d: -f7)" != "$zsh_path" ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+      chsh -s "$zsh_path"
+    elif sudo -n true 2>/dev/null; then
+      sudo chsh -s "$zsh_path" "$(id -un)"
+    else
+      echo "Note: run 'chsh -s $zsh_path' to make zsh your login shell" >&2
+    fi
+  fi
 fi
 
 # Apply minimumReleaseAge (pnpm/config.yaml) before any pnpm install below

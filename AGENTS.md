@@ -11,7 +11,8 @@ Karabiner, jinrai, `defaults`) are skipped.
 ## Reproduction steps
 
 1. **Check prerequisites**
-   - Linux: `curl tar unzip git zsh` must be installed; skip the Homebrew bullets below.
+   - Linux: a glibc-based distribution (Debian/Ubuntu-like; not Alpine) with `curl tar unzip git zsh` installed;
+     skip the Homebrew bullets below. `setup.sh` makes zsh the login shell when it runs as root or with passwordless sudo.
    - macOS: `uname -sm` must print `Darwin arm64` (Homebrew is assumed to live in `/opt/homebrew`).
    - If `brew` is missing, installing Homebrew needs the sudo password. If `sudo -n true` fails,
      the agent cannot install it, so ask the user to run this in their own terminal
@@ -45,7 +46,8 @@ An agent cannot finish these. When done, hand the user this list.
       so pushing fails until the SSH key is registered. HTTPS fetches of private repos go through the gh
       credential helper committed in `.gitconfig`, which works once `gh auth login` is done.
 - [ ] On Linux, only the SSH key, secrets and machine-specific items apply (kenv needs the macOS keychain,
-      so pass keys per command another way). Open a new zsh (or `exec zsh -l`) to load the config.
+      so pass keys per command another way). Open a new zsh (or `exec zsh -l`) to load the config; if `setup.sh`
+      could not change the login shell, run `chsh -s "$(command -v zsh)"`.
 - [ ] Accessibility permission: Hammerspoon, Karabiner-Elements, Homerow, Ghostty
 - [ ] Karabiner-Elements: approve the driver extension (System Settings → General → Login Items & Extensions →
       Driver Extensions) and grant Input Monitoring to `karabiner_grabber` and `karabiner_observer`

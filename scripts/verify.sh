@@ -65,7 +65,7 @@ while read -r p; do
 done < <(sed -n 's/^use = "\(.*\)"$/\1/p' "$DOTFILES/yazi/package.toml")
 
 echo "== zsh startup"
-cmds="pnpm fzf starship yazi nvim zoxide claude uv eza fd bat rg delta lazygit ghq"
+cmds="gh pnpm fzf starship yazi nvim zoxide claude uv eza fd bat rg delta lazygit ghq"
 [ "$OS" = mac ] && cmds="brew $cmds"
 out=$(zsh -lic "whence -p $cmds && print SHELL_OK" 2>&1) || true
 if printf '%s\n' "$out" | grep -E 'command not found|no such file|parse error'; then
