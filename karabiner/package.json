@@ -2,14 +2,14 @@
   "name": "karabiner-config",
   "private": true,
   "scripts": {
-    "build": "ts-node config.ts"
+    "build": "tsx config.ts"
   },
   "dependencies": {
-    "karabiner.ts": "^1.36.0"
+    "karabiner.ts": "^1.38.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "ts-node": "^10.9.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.0.0"
   }
 }

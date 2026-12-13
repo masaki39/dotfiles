@@ -23,7 +23,7 @@ writeToProfile('Default profile', [
     map('semicolon', undefined, 'any')
       .to(toHyper())
       .toIfAlone('semicolon')
-      .parameters({ 'basic.to_if_alone_timeout_milliseconds': 200 }),
+      .parameters(tapTimeout),
   ]),
 
   // Built-in keyboard: modifiers when held, IME/Escape when tapped alone
