@@ -43,6 +43,7 @@ check_link "$DOTFILES/claude/CLAUDE.md" ~/.claude/CLAUDE.md
 check_link "$STATUSLINE_REPO/statusline.sh" ~/.claude/statusline.sh
 check_link "$STATUSLINE_REPO/mascot.sh" ~/.claude/mascot.sh
 for skill in "$DOTFILES"/claude/skills/*/; do
+  [ -d "$skill" ] || continue
   check_link "${skill%/}" ~/.claude/skills/"$(basename "$skill")"
 done
 for hook in "$DOTFILES"/claude/hooks/*.sh; do

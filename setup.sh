@@ -93,6 +93,7 @@ link "$STATUSLINE_REPO/mascot.sh" ~/.claude/mascot.sh
 # ~/.claude/skills is a real directory; link each skill individually
 mkdir -p ~/.claude/skills
 for skill in "$DOTFILES"/claude/skills/*/; do
+  [ -d "$skill" ] || continue  # no skills: the glob stays literal
   link "${skill%/}" ~/.claude/skills/"$(basename "$skill")"
 done
 mkdir -p ~/.claude/hooks
