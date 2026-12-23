@@ -84,3 +84,8 @@ desc = "Open terminal split right"
 on = ["o", "j"]
 run = "plugin ghostty-split down"
 desc = "Open terminal split down"
+
+[[mgr.prepend_keymap]]
+on = ["o", "m"]
+run = 'shell -- ~/.config/yazi/mdview.sh %h'
+desc = "Preview Markdown in browser"

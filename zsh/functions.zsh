@@ -69,3 +69,6 @@ fi
 		return 1
 	fi
 }
+
+# Render a Markdown file in the browser (also bound to `om` in yazi)
+(( $+commands[pandoc] )) && mdview() { "$DOTFILES/yazi/mdview.sh" "$@"; }
